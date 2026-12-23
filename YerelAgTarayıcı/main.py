@@ -1,5 +1,6 @@
 import nmap
 import argparse
+import html as html_modulu
 from datetime import datetime
 import os
 import sys
@@ -82,10 +83,14 @@ class VulnerabilityScanner:
 
     def generate_html_report(self, ip, data, filename):
         """Sonuçları HTML raporu olarak kaydeder."""
+        # Servis ve versiyon bilgisi karşı cihazdan geliyor, yani güvenilmez veri.
+        # Escape etmezsek cihaz rapora kendi HTML/JS kodunu sokabilir (XSS).
+        temizle = lambda deger: html_modulu.escape(str(deger))
+
         html = f"""
         <html>
         <head>
-            <title>Security Scan - {ip}</title>
+            <title>Security Scan - {temizle(ip)}</title>
             <style>
                 body {{ background: #1a1a1a; color: #ddd; font-family: monospace; padding: 20px; }}
                 h1 {{ color: #00ff00; border-bottom: 1px solid #444; padding-bottom: 10px; }}
@@ -100,7 +105,7 @@ class VulnerabilityScanner:
         </head>
         <body>
             <h1>DAZAL - Scanner Report (v3.0)</h1>
-            <p><strong>Target:</strong> {ip}</p>
+            <p><strong>Target:</strong> {temizle(ip)}</p>
             <p><strong>Date:</strong> {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}</p>
             <table>
                 <tr>
@@ -115,11 +120,11 @@ class VulnerabilityScanner:
         for item in data:
             html += f"""
             <tr>
-                <td>{item['port']}</td>
-                <td>{item['service']}</td>
-                <td>{item['version']}</td>
+                <td>{temizle(item['port'])}</td>
+                <td>{temizle(item['service'])}</td>
+                <td>{temizle(item['version'])}</td>
                 <td class="{item['risk_level']}">{item['risk_level']}</td>
-                <td>{item['risk_desc']}</td>
+                <td>{temizle(item['risk_desc'])}</td>
             </tr>
             """
 
